@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="heinrichspace" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="manifest.json" />
+  <title>heinrich.space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface2: #18181b;
+      --border: #27272a;
+      --border2: #3f3f46;
+      --text: #fafafa;
+      --text2: #a1a1aa;
+      --text3: #52525b;
+      --accent: #6366f1;
+      --accent2: #818cf8;
+      --accent-dim: rgba(99,102,241,0.15);
+      --green: #34d399; --green-dim: rgba(52,211,153,0.12);
+      --amber: #fbbf24; --amber-dim: rgba(251,191,36,0.12);
+      --sky: #38bdf8;   --sky-dim: rgba(56,189,248,0.12);
+      --red: #f87171;   --red-dim: rgba(248,113,113,0.12);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .syne { font-family: 'Syne', sans-serif; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    ::-webkit-scrollbar { width: 3px; height: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* ── Layout ── */
+    #app { display: flex; flex-direction: column; min-height: 100dvh; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      padding: calc(var(--safe-top) + 12px) 20px 12px;
+      background: rgba(9,9,11,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .topbar-title { flex: 1; }
+    .topbar-title h1 { font-size: 1.2rem; letter-spacing: -0.03em; color: var(--text); }
+    .topbar-title p  { font-size: 0.7rem; color: var(--text3); margin-top: 1px; }
+
+    .main { flex: 1; padding: 20px; padding-bottom: calc(var(--safe-bottom) + 80px); max-width: 680px; margin: 0 auto; width: 100%; }
+
+    /* ── Bottom Nav ── */
+    .bottomnav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      padding-bottom: var(--safe-bottom);
+      background: rgba(9,9,11,0.9);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+    }
+    .bottomnav button {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 10px 0 8px; font-size: 0.62rem; color: var(--text3);
+      transition: color 0.15s;
+    }
+    .bottomnav button.active { color: var(--accent2); }
+    .bottomnav button svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .card.clickable:active { background: var(--surface2); }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; font-size: 0.85rem; font-weight: 500; padding: 8px 14px; transition: all 0.15s; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:active { background: var(--accent2); }
+    .btn-ghost { color: var(--text2); border: 1px solid var(--border); }
+    .btn-ghost:active { background: var(--surface2); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-icon { padding: 8px; border-radius: 10px; color: var(--text3); }
+    .btn-icon:active { background: var(--surface2); color: var(--text); }
+
+    /* ── Badges ── */
+    .badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 3px 9px; font-size: 0.7rem; font-weight: 500; border: 1px solid transparent; }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .badge-aktiv  { background: var(--green-dim); color: var(--green);  border-color: rgba(52,211,153,0.25); }
+    .badge-aktiv::before  { background: var(--green); }
+    .badge-pause  { background: var(--amber-dim); color: var(--amber);  border-color: rgba(251,191,36,0.25); }
+    .badge-pause::before  { background: var(--amber); }
+    .badge-idee   { background: var(--sky-dim);   color: var(--sky);    border-color: rgba(56,189,248,0.25); }
+    .badge-idee::before   { background: var(--sky); }
+    .badge-fertig { background: rgba(82,82,91,0.2); color: var(--text3); border-color: var(--border); }
+    .badge-fertig::before { background: var(--text3); }
+
+    .prio-hoch    { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(248,113,113,0.25); border-radius: 99px; padding: 2px 8px; font-size: 0.68rem; }
+    .prio-mittel  { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.25);  border-radius: 99px; padding: 2px 8px; font-size: 0.68rem; }
+    .prio-niedrig { background: rgba(63,63,70,0.3); color: var(--text3); border: 1px solid var(--border); border-radius: 99px; padding: 2px 8px; font-size: 0.68rem; }
+
+    /* ── Progress bar ── */
+    .progress { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+
+    /* ── Form elements ── */
+    .input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; color: var(--text); font-size: 0.9rem;
+      outline: none; transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--accent); }
+    .input::placeholder { color: var(--text3); }
+    textarea.input { resize: vertical; min-height: 80px; }
+    label { font-size: 0.78rem; color: var(--text2); margin-bottom: 4px; display: block; }
+
+    /* ── Task row ── */
+    .task-row { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 12px; transition: background 0.1s; }
+    .task-row:active { background: var(--surface2); }
+    .task-check {
+      width: 20px; height: 20px; flex-shrink: 0; border-radius: 7px;
+      border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; background: transparent;
+    }
+    .task-check.done { background: rgba(52,211,153,0.15); border-color: var(--green); color: var(--green); }
+    .task-text { flex: 1; font-size: 0.88rem; color: var(--text); line-height: 1.4; }
+    .task-text.done { text-decoration: line-through; color: var(--text3); }
+
+    /* ── Hint banner ── */
+    .hint-banner {
+      background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(99,102,241,0.03));
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .hint-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent2); }
+
+    /* ── Chat ── */
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100dvh - 180px); }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 4px 0; display: flex; flex-direction: column; gap: 10px; }
+    .msg { display: flex; }
+    .msg.user  { justify-content: flex-end; }
+    .msg.ai    { justify-content: flex-start; }
+    .msg-bubble {
+      max-width: 82%; padding: 10px 14px; border-radius: 18px;
+      font-size: 0.875rem; line-height: 1.55;
+    }
+    .msg.user  .msg-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+    .msg.ai    .msg-bubble { background: var(--surface2); color: var(--text); border-bottom-left-radius: 5px; }
+    .chat-input-row { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 8px; }
+    .chat-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; color: var(--text); font-size: 0.875rem; outline: none; resize: none; max-height: 120px; }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-send { width: 42px; height: 42px; border-radius: 14px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: opacity 0.15s; }
+    .chat-send:disabled { opacity: 0.4; }
+
+    /* ── Sheet / Modal ── */
+    .sheet-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: flex-end; }
+    .sheet { background: var(--surface); border: 1px solid var(--border); border-radius: 24px 24px 0 0; padding: 0; width: 100%; max-height: 92dvh; overflow-y: auto; animation: slideUp 0.25s ease; }
+    @keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 99px; margin: 12px auto 0; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
+    .sheet-body { padding: 20px; padding-bottom: calc(var(--safe-bottom) + 24px); }
+
+    /* ── Detail view ── */
+    .detail-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+    .detail-emoji { font-size: 2.6rem; line-height: 1; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .fade-up { animation: fadeUp 0.25s ease; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .pulse { animation: pulse 1.2s ease infinite; }
+
+    /* ── Settings ── */
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .settings-row:last-child { border: none; }
+    .settings-label { font-size: 0.88rem; color: var(--text); }
+    .settings-sub { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+
+    /* ── Sync indicator ── */
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .sync-ok    { background: var(--green); }
+    .sync-busy  { background: var(--amber); animation: pulse 1s ease infinite; }
+    .sync-error { background: var(--red); }
+    .sync-none  { background: var(--text3); }
+
+    /* ── Floating AI button ── */
+    .fab {
+      position: fixed; bottom: calc(var(--safe-bottom) + 74px); right: 18px; z-index: 35;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(99,102,241,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .fab:active { transform: scale(0.94); box-shadow: 0 2px 12px rgba(99,102,241,0.3); }
+
+    /* Dots loader */
+    .dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+    .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: pulse 1.2s ease infinite; }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Section header */
+    .section-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 12px; }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 0.875rem; }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5; }
+
+    /* Swipe hint */
+    @media (hover: none) {
+      .card.clickable { -webkit-tap-highlight-color: transparent; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">
+      <h1 class="syne">heinrich.space</h1>
+      <p id="sync-status-text">lokal</p>
+    </div>
+    <div id="sync-indicator" class="sync-dot sync-none" title="Sync Status"></div>
+    <button class="btn-icon" onclick="showView('settings')" title="Einstellungen">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+
+  <div class="main" id="main-content"></div>
+
+  <nav class="bottomnav">
+    <button onclick="showView('home')" id="nav-home" class="active">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button onclick="showView('projects')" id="nav-projects">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Projekte
+    </button>
+    <button onclick="showView('tasks')" id="nav-tasks">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </button>
+    <button onclick="showView('chat')" id="nav-chat">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      KI Chat
+    </button>
+  </nav>
+</div>
+
+<!-- Add Task Sheet -->
+<div id="sheet-overlay" class="sheet-overlay" style="display:none" onclick="closeSheet(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <span class="syne" style="font-size:1rem;font-weight:700" id="sheet-title">Neue Aufgabe</span>
+      <button class="btn-icon" onclick="closeSheetDirect()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+const DEFAULT_DATA = {
+  projects: [
+    {
+      id:'p1', title:'Sony RX100 VA Setup', status:'aktiv', emoji:'📷',
+      description:'Kamera kaufen, Einstellungen lernen, erste Fotoserie machen.',
+      notes:'Kleinanzeigen-Listing beobachten. Pickup ab Anfang Juni in München.',
+      updatedAt: Date.now()-7200000,
+      tasks:[
+        {id:'t1',text:'Verkäufer wegen Preis anschreiben',done:false,priority:'hoch'},
+        {id:'t2',text:'Kameratasche recherchieren',done:false,priority:'niedrig'},
+        {id:'t3',text:'Bedienungsanleitung PDF laden',done:true,priority:'niedrig'},
+      ]
+    },
+    {
+      id:'p2', title:'Radio Show / Meme-Audio', status:'aktiv', emoji:'🎙️',
+      description:'Eigenes Audio-Format mit Voice, Musik und Meme-Sounds.',
+      notes:'GarageBand getestet. Mixxx noch nicht installiert. CapCut für Mobile.',
+      updatedAt: Date.now()-172800000,
+      tasks:[
+        {id:'t4',text:'Mixxx auf Mac installieren & testen',done:false,priority:'mittel'},
+        {id:'t5',text:'Erste 2-min Testfolge aufnehmen',done:false,priority:'hoch'},
+        {id:'t6',text:'Meme-Sound Library anlegen',done:false,priority:'niedrig'},
+      ]
+    },
+    {
+      id:'p3', title:'Schnorchel-Trip mit Bruder', status:'idee', emoji:'🤿',
+      description:'Kurzer Trip zu zweit – Griechenland oder Malta.',
+      notes:'Kos, Rhodos, Kreta als Top-Kandidaten. Budget beachten.',
+      updatedAt: Date.now()-432000000,
+      tasks:[
+        {id:'t7',text:'Flüge München → Kos vergleichen',done:false,priority:'mittel'},
+        {id:'t8',text:'Bruder nach Terminen fragen',done:false,priority:'hoch'},
+      ]
+    }
+  ],
+  tasks:[
+    {id:'s1',text:'Chemie: Redox-Reaktionen lesen',done:false,priority:'mittel'},
+    {id:'s2',text:'FSJ: Wochenbericht ausfüllen',done:false,priority:'hoch'},
+    {id:'s3',text:'Nagelpflege-Produkte bei dm holen',done:false,priority:'niedrig'},
+  ],
+  settings:{
+    githubToken:'',
+    gistId:'',
+    anthropicKey:'',
+    useClaudeAI: true
+  },
+  chatHistory:[]
+};
+
+let state = loadLocal() || JSON.parse(JSON.stringify(DEFAULT_DATA));
+let currentView = 'home';
+let currentProjectId = null;
+let dailyHint = '';
+let hintLoaded = false;
+let chatMessages = state.chatHistory || [];
+let syncTimeout = null;
+
+// ════════════════════════════════════════════
+//  PERSISTENCE  – localStorage + GitHub Gist
+// ════════════════════════════════════════════
+function loadLocal() {
+  try { const d=localStorage.getItem('hs_data'); return d?JSON.parse(d):null; } catch{return null;}
+}
+function saveLocal() {
+  try { localStorage.setItem('hs_data',JSON.stringify(state)); } catch{}
+}
+function setSyncStatus(s, text) {
+  const d=document.getElementById('sync-indicator');
+  const t=document.getElementById('sync-status-text');
+  if(d){ d.className='sync-dot sync-'+s; }
+  if(t){ t.textContent=text||s; }
+}
+async function syncToGist() {
+  const {githubToken,gistId}=state.settings;
+  if(!githubToken||!gistId) return;
+  setSyncStatus('busy','syncing…');
+  try{
+    const body={files:{'heinrich-space.json':{content:JSON.stringify(state,null,2)}}};
+    const r=await fetch(`https://api.github.com/gists/${gistId}`,{
+      method:'PATCH',
+      headers:{'Authorization':`token ${githubToken}`,'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error();
+    setSyncStatus('ok','synced ✓');
+  } catch{setSyncStatus('error','sync fehler');}
+}
+async function loadFromGist() {
+  const {githubToken,gistId}=state.settings;
+  if(!githubToken||!gistId) return false;
+  setSyncStatus('busy','laden…');
+  try{
+    const r=await fetch(`https://api.github.com/gists/${gistId}`,{
+      headers:{'Authorization':`token ${githubToken}`}
+    });
+    if(!r.ok) throw new Error();
+    const d=await r.json();
+    const content=d.files?.['heinrich-space.json']?.content;
+    if(content){
+      const remote=JSON.parse(content);
+      state=remote;
+      saveLocal();
+      setSyncStatus('ok','synced ✓');
+      return true;
+    }
+  } catch{setSyncStatus('error','sync fehler');}
+  return false;
+}
+function scheduleSave() {
+  saveLocal();
+  clearTimeout(syncTimeout);
+  syncTimeout=setTimeout(syncToGist,2000);
+}
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function uid() { return '_'+Math.random().toString(36).slice(2,10); }
+function timeAgo(ts) {
+  const h=Math.floor((Date.now()-ts)/3600000);
+  if(h<1)return'vor wenigen Min.'; if(h<24)return`vor ${h} Std.`;
+  const d=Math.floor(h/24); return`vor ${d} Tag${d>1?'en':''}`;
+}
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function prioHtml(p){ return `<span class="prio-${p}">${p}</span>`; }
+function statusBadge(s){ return `<span class="badge badge-${s}">${s}</span>`; }
+function openTaskCount(p){ return p.tasks.filter(t=>!t.done).length; }
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function showView(v, projectId=null) {
+  currentView=v; currentProjectId=projectId;
+  ['home','projects','tasks','chat','settings'].forEach(n=>{
+    const el=document.getElementById('nav-'+n);
+    if(el) el.className=n===v?'active':'';
+  });
+  renderMain();
+}
+function renderMain() {
+  const el=document.getElementById('main-content');
+  el.className='main fade-up';
+  void el.offsetWidth;
+  el.className='main';
+  switch(currentView){
+    case 'home':     el.innerHTML=renderHome();     afterHome();     break;
+    case 'projects': el.innerHTML=currentProjectId?renderProjectDetail(currentProjectId):renderProjects(); afterProjects(); break;
+    case 'tasks':    el.innerHTML=renderTasks();    afterTasks();    break;
+    case 'chat':     el.innerHTML=renderChat();     afterChat();     break;
+    case 'settings': el.innerHTML=renderSettings(); afterSettings(); break;
+  }
+}
+
+// ════════════════════════════════════════════
+//  HOME VIEW
+// ════════════════════════════════════════════
+function renderHome() {
+  const active=state.projects.filter(p=>p.status==='aktiv');
+  const openTasks=state.tasks.filter(t=>!t.done);
+  const urgentTasks=[...openTasks.filter(t=>t.priority==='hoch'),
+    ...state.projects.flatMap(p=>p.tasks.filter(t=>!t.done&&t.priority==='hoch'))].slice(0,4);
+
+  return `
+  <div id="hint-banner" class="hint-banner">
+    <div class="hint-icon">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6H22l-6.4 4.6 2.4 7.6L12 17.2l-6 4.6 2.4-7.6L2 9.6h7.6Z"/></svg>
+    </div>
+    <div style="flex:1">
+      <div style="font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:4px">Heute</div>
+      <div id="hint-text" style="font-size:.875rem;line-height:1.5;color:var(--text2)">
+        <div class="dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+    <button onclick="showView('chat')" style="color:var(--accent2);font-size:.75rem;flex-shrink:0;display:flex;align-items:center;gap:4px">
+      Chat
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div style="margin-bottom:24px">
+    <div class="section-label">Aktive Projekte</div>
+    ${active.length===0?'<p style="font-size:.875rem;color:var(--text3)">Keine aktiven Projekte.</p>':
+      active.map(p=>`
+      <div class="card clickable" style="margin-bottom:10px;cursor:pointer" onclick="showView('projects','${p.id}')">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0">
+            <span style="font-size:1.6rem;flex-shrink:0">${p.emoji}</span>
+            <div style="min-width:0">
+              <div class="syne" style="font-size:.95rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</div>
+              <div style="font-size:.75rem;color:var(--text3);margin-top:2px">${timeAgo(p.updatedAt)} · ${openTaskCount(p)} offen</div>
+            </div>
+          </div>
+          ${statusBadge(p.status)}
+        </div>
+        <div class="progress" style="margin-top:12px">
+          <div class="progress-fill" style="width:${p.tasks.length?Math.round(p.tasks.filter(t=>t.done).length/p.tasks.length*100):0}%"></div>
+        </div>
+      </div>`).join('')}
+  </div>
+
+  ${urgentTasks.length>0?`
+  <div>
+    <div class="section-label">Dringend</div>
+    <div class="card">
+      ${urgentTasks.map(t=>`
+        <div class="task-row">
+          <div class="task-check" style="border-color:rgba(248,113,113,0.5)"></div>
+          <span class="task-text">${esc(t.text)}</span>
+          <span class="prio-hoch">hoch</span>
+        </div>`).join('')}
+    </div>
+  </div>`:''}
+  `;
+}
+function afterHome() {
+  if(!hintLoaded) fetchDailyHint();
+  else if(dailyHint) document.getElementById('hint-text').textContent=dailyHint;
+}
+
+// ════════════════════════════════════════════
+//  PROJECTS VIEW
+// ════════════════════════════════════════════
+function renderProjects() {
+  const groups={aktiv:[],idee:[],pause:[],fertig:[]};
+  state.projects.forEach(p=>(groups[p.status]||groups.idee).push(p));
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <span class="syne" style="font-size:1.1rem;font-weight:700">Projekte</span>
+    <button class="btn btn-primary btn-sm" onclick="openAddProject()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Neu
+    </button>
+  </div>`;
+  for(const[status,projects] of Object.entries(groups)){
+    if(!projects.length) continue;
+    html+=`<div class="section-label" style="margin-top:16px">${status.charAt(0).toUpperCase()+status.slice(1)}</div>`;
+    projects.forEach(p=>{
+      const pct=p.tasks.length?Math.round(p.tasks.filter(t=>t.done).length/p.tasks.length*100):0;
+      html+=`<div class="card clickable" style="margin-bottom:10px;cursor:pointer" onclick="showView('projects','${p.id}')">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span style="font-size:2rem;flex-shrink:0">${p.emoji}</span>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+              <span class="syne" style="font-size:.95rem;font-weight:700">${esc(p.title)}</span>
+              ${statusBadge(p.status)}
+            </div>
+            <p style="font-size:.78rem;color:var(--text2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.description)}</p>
+            <div class="progress" style="margin-top:10px"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:.7rem;color:var(--text3)">
+              <span>${openTaskCount(p)} offen</span><span>${pct}%</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+  return html;
+}
+function renderProjectDetail(id) {
+  const p=state.projects.find(x=>x.id===id);
+  if(!p) return '<p>Nicht gefunden.</p>';
+  const open=p.tasks.filter(t=>!t.done);
+  const done=p.tasks.filter(t=>t.done);
+  return `
+  <button onclick="showView('projects')" style="display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text3);margin-bottom:16px;padding:4px 0">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Zurück
+  </button>
+
+  <div class="detail-header">
+    <span class="detail-emoji">${p.emoji}</span>
+    <div style="flex:1">
+      <div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap">
+        <h2 class="syne" style="font-size:1.3rem;font-weight:800;flex:1">${esc(p.title)}</h2>
+        ${statusBadge(p.status)}
+      </div>
+      <p style="font-size:.82rem;color:var(--text2);margin-top:4px">${esc(p.description)}</p>
+      <p style="font-size:.7rem;color:var(--text3);margin-top:3px">${timeAgo(p.updatedAt)}</p>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
+    ${['aktiv','pause','idee','fertig'].map(s=>`
+      <button onclick="setProjectStatus('${id}','${s}')" class="badge badge-${s}" style="${p.status===s?'':'opacity:0.4;filter:grayscale(0.5)'}; cursor:pointer">${s}</button>
+    `).join('')}
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="section-label" style="margin:0">Notizen</span>
+      <button onclick="editNotes('${id}')" class="btn btn-ghost btn-sm">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m18.5 2.5 3 3L12 15l-4 1 1-4Z"/></svg> Bearbeiten
+      </button>
+    </div>
+    <p id="notes-display" style="font-size:.875rem;line-height:1.6;color:var(--text2);white-space:pre-wrap">${p.notes?esc(p.notes):'<em style="color:var(--text3)">Keine Notizen.</em>'}</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="section-label" style="margin:0">Aufgaben (${open.length} offen)</span>
+      <button onclick="openAddTask('${id}')" class="btn btn-primary btn-sm">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Hinzufügen
+      </button>
+    </div>
+    <div id="task-list-${id}">
+      ${open.map(t=>taskRowHtml(t,id)).join('')}
+    </div>
+    ${done.length?`
+      <details style="margin-top:10px">
+        <summary style="font-size:.75rem;color:var(--text3);cursor:pointer">Erledigt (${done.length})</summary>
+        <div style="margin-top:8px">${done.map(t=>taskRowHtml(t,id)).join('')}</div>
+      </details>`:''}
+  </div>
+
+  <button onclick="showView('chat')" class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:12px">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    KI Chat zu diesem Projekt öffnen
+  </button>
+  `;
+}
+function afterProjects(){}
+
+function taskRowHtml(t, projectId) {
+  return `<div class="task-row" id="task-row-${t.id}">
+    <button class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}','${projectId||''}')">
+      ${t.done?`<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>`:''}
+    </button>
+    <span class="task-text ${t.done?'done':''}">${esc(t.text)}</span>
+    ${prioHtml(t.priority)}
+    <button onclick="deleteTask('${t.id}','${projectId||''}')" style="color:var(--text3);padding:4px;border-radius:8px;transition:color .15s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+    </button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  TASKS VIEW
+// ════════════════════════════════════════════
+function renderTasks() {
+  const open=state.tasks.filter(t=>!t.done);
+  const done=state.tasks.filter(t=>t.done);
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <span class="syne" style="font-size:1.1rem;font-weight:700">Quick Tasks</span>
+    <button class="btn btn-primary btn-sm" onclick="openAddTask(null)">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Neu
+    </button>
+  </div>
+  <div class="card">
+    ${open.length===0?'<div class="empty"><div class="empty-icon">✓</div>Alles erledigt!</div>':''}
+    <div id="standalone-tasks">
+      ${open.map(t=>taskRowHtml(t,null)).join('')}
+    </div>
+    ${done.length?`
+      <details style="margin-top:10px">
+        <summary style="font-size:.75rem;color:var(--text3);cursor:pointer">Erledigt (${done.length})</summary>
+        <div style="margin-top:8px">${done.map(t=>taskRowHtml(t,null)).join('')}</div>
+      </details>`:''}
+  </div>`;
+}
+function afterTasks(){}
+
+// ════════════════════════════════════════════
+//  TASK & PROJECT ACTIONS
+// ════════════════════════════════════════════
+function toggleTask(taskId, projectId) {
+  if(projectId){
+    const p=state.projects.find(x=>x.id===projectId);
+    if(p){ const t=p.tasks.find(x=>x.id===taskId); if(t){t.done=!t.done;p.updatedAt=Date.now();} }
+  } else {
+    const t=state.tasks.find(x=>x.id===taskId); if(t) t.done=!t.done;
+  }
+  scheduleSave(); renderMain();
+}
+function deleteTask(taskId, projectId) {
+  if(projectId){
+    const p=state.projects.find(x=>x.id===projectId);
+    if(p){p.tasks=p.tasks.filter(x=>x.id!==taskId);p.updatedAt=Date.now();}
+  } else {
+    state.tasks=state.tasks.filter(x=>x.id!==taskId);
+  }
+  scheduleSave(); renderMain();
+}
+function setProjectStatus(id, status) {
+  const p=state.projects.find(x=>x.id===id);
+  if(p){p.status=status;p.updatedAt=Date.now();scheduleSave();showView('projects',id);}
+}
+function editNotes(id) {
+  const p=state.projects.find(x=>x.id===id);
+  if(!p) return;
+  openSheet('Notizen bearbeiten',`
+    <textarea class="input" id="notes-input" rows="6" placeholder="Notizen…">${esc(p.notes||'')}</textarea>
+    <button class="btn btn-primary" style="margin-top:12px;width:100%;justify-content:center"
+      onclick="saveNotes('${id}')">Speichern</button>
+  `);
+}
+function saveNotes(id) {
+  const p=state.projects.find(x=>x.id===id);
+  const v=document.getElementById('notes-input')?.value||'';
+  if(p){p.notes=v;p.updatedAt=Date.now();scheduleSave();}
+  closeSheetDirect(); showView('projects',id);
+}
+
+// ════════════════════════════════════════════
+//  ADD TASK SHEET
+// ════════════════════════════════════════════
+function openAddTask(projectId) {
+  openSheet('Neue Aufgabe', `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label>Aufgabe</label><input class="input" id="new-task-text" placeholder="Was willst du erledigen?" /></div>
+      <div>
+        <label>Priorität</label>
+        <div style="display:flex;gap:8px">
+          ${['hoch','mittel','niedrig'].map(p=>`
+            <button id="prio-btn-${p}" onclick="selectPrio('${p}')"
+              class="btn btn-ghost btn-sm" style="flex:1;justify-content:center">${p}</button>
+          `).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px"
+        onclick="submitNewTask('${projectId||''}')">Hinzufügen</button>
+    </div>
+  `);
+  setTimeout(()=>{
+    selectPrio('mittel');
+    document.getElementById('new-task-text')?.focus();
+  },100);
+}
+let selectedPrio='mittel';
+function selectPrio(p) {
+  selectedPrio=p;
+  ['hoch','mittel','niedrig'].forEach(x=>{
+    const b=document.getElementById('prio-btn-'+x);
+    if(b){ b.style.background=x===p?'var(--accent)':''; b.style.color=x===p?'#fff':''; b.style.borderColor=x===p?'var(--accent)':''; }
+  });
+}
+function submitNewTask(projectId) {
+  const text=document.getElementById('new-task-text')?.value?.trim();
+  if(!text) return;
+  const task={id:uid(),text,done:false,priority:selectedPrio};
+  if(projectId){
+    const p=state.projects.find(x=>x.id===projectId);
+    if(p){p.tasks.push(task);p.updatedAt=Date.now();}
+  } else {
+    state.tasks.push(task);
+  }
+  scheduleSave(); closeSheetDirect();
+  if(projectId) showView('projects',projectId); else showView('tasks');
+}
+
+// ════════════════════════════════════════════
+//  ADD PROJECT SHEET
+// ════════════════════════════════════════════
+function openAddProject() {
+  openSheet('Neues Projekt',`
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:10px">
+        <div style="flex-shrink:0">
+          <label>Emoji</label>
+          <input class="input" id="new-proj-emoji" value="📌" style="width:58px;text-align:center;font-size:1.4rem;padding:6px" maxlength="2"/>
+        </div>
+        <div style="flex:1">
+          <label>Name *</label>
+          <input class="input" id="new-proj-title" placeholder="Projektname"/>
+        </div>
+      </div>
+      <div><label>Beschreibung</label><textarea class="input" id="new-proj-desc" rows="2" placeholder="Worum geht's?"></textarea></div>
+      <div><label>Notizen / aktueller Stand</label><textarea class="input" id="new-proj-notes" rows="3" placeholder="Wo stehst du gerade?"></textarea></div>
+      <div>
+        <label>Status</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${['aktiv','idee','pause'].map(s=>`
+            <button id="status-btn-${s}" onclick="selectStatus('${s}')"
+              class="badge badge-${s}" style="cursor:pointer;padding:6px 12px">${s}</button>
+          `).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="submitNewProject()">Erstellen</button>
+    </div>
+  `);
+  setTimeout(()=>{ selectedStatus='aktiv'; highlightStatus('aktiv'); },100);
+}
+let selectedStatus='aktiv';
+function selectStatus(s){ selectedStatus=s; highlightStatus(s); }
+function highlightStatus(active){
+  ['aktiv','idee','pause'].forEach(s=>{
+    const b=document.getElementById('status-btn-'+s);
+    if(b) b.style.opacity=s===active?'1':'0.4';
+  });
+}
+function submitNewProject(){
+  const title=document.getElementById('new-proj-title')?.value?.trim();
+  if(!title) return;
+  const p={
+    id:uid(),
+    title,
+    emoji:document.getElementById('new-proj-emoji')?.value||'📌',
+    description:document.getElementById('new-proj-desc')?.value?.trim()||'',
+    notes:document.getElementById('new-proj-notes')?.value?.trim()||'',
+    status:selectedStatus,
+    tasks:[],
+    updatedAt:Date.now()
+  };
+  state.projects.unshift(p);
+  scheduleSave(); closeSheetDirect(); showView('projects');
+}
+
+// ════════════════════════════════════════════
+//  CHAT VIEW
+// ════════════════════════════════════════════
+function renderChat() {
+  return `
+  <div style="display:flex;flex-direction:column;height:calc(100dvh - 180px)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="syne" style="font-size:1.1rem;font-weight:700">KI Assistent</span>
+      <button onclick="clearChat()" class="btn btn-ghost btn-sm">Leeren</button>
+    </div>
+    <div id="chat-messages" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px">
+      ${chatMessages.length===0?`
+        <div class="msg ai">
+          <div class="msg-bubble">Hey! Ich bin dein persönlicher Assistent. Frag mich über deine Projekte, Tasks oder was du heute angehen solltest.</div>
+        </div>`
+        :chatMessages.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}"><div class="msg-bubble">${esc(m.content)}</div></div>`).join('')}
+    </div>
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chat-input" placeholder="Schreib was…" rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+      <button class="chat-send" onclick="sendChat()" id="chat-send-btn">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m22 2-11 11"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+      </button>
+    </div>
+  </div>`;
+}
+function afterChat(){
+  const el=document.getElementById('chat-messages');
+  if(el) el.scrollTop=el.scrollHeight;
+}
+function clearChat(){ chatMessages=[]; state.chatHistory=[]; scheduleSave(); renderMain(); }
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const text=input?.value?.trim();
+  if(!text) return;
+  input.value=''; input.style.height='auto';
+  chatMessages.push({role:'user',content:text});
+  renderChatMessages(); scrollChat();
+  document.getElementById('chat-send-btn').disabled=true;
+  // Add typing indicator
+  const typingId='typing-'+Date.now();
+  const cm=document.getElementById('chat-messages');
+  if(cm){ cm.insertAdjacentHTML('beforeend',`<div class="msg ai" id="${typingId}"><div class="msg-bubble"><div class="dots"><span></span><span></span><span></span></div></div></div>`); scrollChat(); }
+  try{
+    const reply=await callAI(text);
+    chatMessages.push({role:'assistant',content:reply});
+    state.chatHistory=chatMessages.slice(-40);
+    scheduleSave();
+  } catch(e){
+    chatMessages.push({role:'assistant',content:'Fehler beim Laden. Bitte API Key in den Einstellungen prüfen.'});
+  }
+  document.getElementById(typingId)?.remove();
+  renderChatMessages(); scrollChat();
+  document.getElementById('chat-send-btn').disabled=false;
+  document.getElementById('chat-input')?.focus();
+}
+function renderChatMessages(){
+  const el=document.getElementById('chat-messages');
+  if(!el) return;
+  el.innerHTML=chatMessages.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}"><div class="msg-bubble">${esc(m.content)}</div></div>`).join('');
+}
+function scrollChat(){ const el=document.getElementById('chat-messages'); if(el) el.scrollTop=el.scrollHeight; }
+
+// ════════════════════════════════════════════
+//  AI CALL
+// ════════════════════════════════════════════
+function buildSystemPrompt(){
+  return `Du bist Heinrichs persönlicher Projekt- und Aufgaben-Assistent. Hier ist sein aktueller Stand:
+
+PROJEKTE:
+${state.projects.map(p=>`• ${p.emoji} ${p.title} [${p.status}]
+  Beschreibung: ${p.description}
+  Notizen: ${p.notes}
+  Offene Tasks (${openTaskCount(p)}): ${p.tasks.filter(t=>!t.done).map(t=>`[${t.priority}] ${t.text}`).join(', ')||'keine'}
+  Zuletzt bearbeitet: ${timeAgo(p.updatedAt)}`).join('\n\n')}
+
+STANDALONE TASKS:
+${state.tasks.filter(t=>!t.done).map(t=>`• [${t.priority}] ${t.text}`).join('\n')||'Keine'}
+
+Antworte auf Deutsch, casual und direkt. Sei konkret, motivierend, ohne unnötige Floskeln. Max 3-4 Sätze wenn nicht explizit mehr gewünscht.`;
+}
+async function callAI(userMessage){
+  const key=state.settings.anthropicKey;
+  const useOwn=!!key;
+  const messages=[...chatMessages.slice(0,-1).slice(-10).map(m=>({role:m.role,content:m.content})),{role:'user',content:userMessage}];
+  if(useOwn||state.settings.useClaudeAI){
+    const headers={'Content-Type':'application/json'};
+    if(useOwn) headers['x-api-key']=key;
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers,
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:buildSystemPrompt(),messages})
+    });
+    const d=await r.json();
+    return d.content?.map(b=>b.text||'').join('')||'Keine Antwort.';
+  }
+  throw new Error('No AI configured');
+}
+async function fetchDailyHint(){
+  hintLoaded=true;
+  try{
+    const r=await callAI('Was sollte ich heute konkret angehen? Gib mir einen kurzen, motivierenden Tip (2-3 Sätze max).');
+    dailyHint=r;
+    const el=document.getElementById('hint-text');
+    if(el) el.textContent=r;
+  } catch{
+    dailyHint='Schau deine offenen Tasks durch und pack heute mindestens eine Sache an!';
+    const el=document.getElementById('hint-text');
+    if(el) el.textContent=dailyHint;
+  }
+}
+
+// ════════════════════════════════════════════
+//  SETTINGS VIEW
+// ════════════════════════════════════════════
+function renderSettings(){
+  const s=state.settings;
+  return `
+  <h2 class="syne" style="font-size:1.1rem;font-weight:700;margin-bottom:20px">Einstellungen</h2>
+
+  <div class="card" style="margin-bottom:16px">
+    <p class="section-label">GitHub Gist Sync</p>
+    <p style="font-size:.78rem;color:var(--text3);margin-bottom:12px;line-height:1.5">
+      Speichert deine Daten in einem privaten Gist → geräteübergreifend sync.
+      <a href="https://github.com/settings/tokens" target="_blank" style="color:var(--accent2)">Token erstellen →</a>
+    </p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div><label>GitHub Personal Access Token</label>
+        <input class="input" id="set-ghtoken" type="password" placeholder="ghp_xxxxxxxxxxxx" value="${esc(s.githubToken||'')}"/>
+      </div>
+      <div><label>Gist ID <span style="color:var(--text3);font-size:.7rem">(einmal anlegen, dann ID einfügen)</span></label>
+        <input class="input" id="set-gistid" placeholder="abc123def456..." value="${esc(s.gistId||'')}"/>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="saveGistSettings()">Speichern & Sync</button>
+        <button class="btn btn-ghost btn-sm" onclick="createGist()">Neues Gist anlegen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <p class="section-label">KI Assistent</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="settings-row" style="padding:0;margin-bottom:8px;border:none">
+        <div>
+          <div class="settings-label">Über Claude.ai (Standard)</div>
+          <div class="settings-sub">Läuft automatisch wenn du im Browser bist</div>
+        </div>
+        <input type="checkbox" id="set-useclaude" ${s.useClaudeAI?'checked':''} onchange="toggleClaudeAI(this.checked)" style="width:18px;height:18px;accent-color:var(--accent)"/>
+      </div>
+      <div>
+        <label>Eigener Anthropic API Key <span style="color:var(--text3);font-size:.7rem">(optional, für standalone Nutzung)</span></label>
+        <input class="input" id="set-apikey" type="password" placeholder="sk-ant-..." value="${esc(s.anthropicKey||'')}"/>
+      </div>
+      <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="saveAPIKey()">Speichern</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <p class="section-label">PWA Installation</p>
+    <p style="font-size:.82rem;color:var(--text2);line-height:1.6">
+      <strong style="color:var(--text)">iPhone:</strong> Safari → Teilen → „Zum Home-Bildschirm"<br/>
+      <strong style="color:var(--text)">Mac:</strong> Chrome/Safari → Adressleiste → Install Icon<br/>
+      <strong style="color:var(--text)">Android:</strong> Chrome → Menü → „App installieren"
+    </p>
+  </div>
+
+  <div class="card">
+    <p class="section-label">Daten</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">JSON exportieren</button>
+      <button class="btn btn-ghost btn-sm" onclick="importData()">JSON importieren</button>
+      <button class="btn btn-sm" style="color:var(--red);border:1px solid rgba(248,113,113,0.3)" onclick="resetData()">Zurücksetzen</button>
+    </div>
+  </div>
+  `;
+}
+function afterSettings(){}
+function saveGistSettings(){
+  state.settings.githubToken=document.getElementById('set-ghtoken')?.value?.trim()||'';
+  state.settings.gistId=document.getElementById('set-gistid')?.value?.trim()||'';
+  scheduleSave(); syncToGist();
+}
+function toggleClaudeAI(v){ state.settings.useClaudeAI=v; scheduleSave(); }
+function saveAPIKey(){ state.settings.anthropicKey=document.getElementById('set-apikey')?.value?.trim()||''; scheduleSave(); }
+async function createGist(){
+  const token=document.getElementById('set-ghtoken')?.value?.trim();
+  if(!token){ alert('Bitte erst GitHub Token eingeben.'); return; }
+  try{
+    const r=await fetch('https://api.github.com/gists',{
+      method:'POST',
+      headers:{'Authorization':`token ${token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({description:'heinrich.space data',public:false,files:{'heinrich-space.json':{content:JSON.stringify(state,null,2)}}})
+    });
+    const d=await r.json();
+    if(d.id){
+      state.settings.gistId=d.id;
+      state.settings.githubToken=token;
+      scheduleSave();
+      const el=document.getElementById('set-gistid');
+      if(el) el.value=d.id;
+      alert(`Gist angelegt! ID: ${d.id}`);
+    }
+  } catch{ alert('Fehler beim Anlegen des Gists.'); }
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='heinrich-space-backup.json'; a.click();
+}
+function importData(){
+  const input=document.createElement('input'); input.type='file'; input.accept='.json';
+  input.onchange=e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{ try{ state=JSON.parse(ev.target.result); scheduleSave(); renderMain(); }catch{ alert('Ungültige Datei.'); }};
+    reader.readAsText(file);
+  };
+  input.click();
+}
+function resetData(){ if(confirm('Alle Daten zurücksetzen?')){ state=JSON.parse(JSON.stringify(DEFAULT_DATA)); scheduleSave(); renderMain(); } }
+
+// ════════════════════════════════════════════
+//  SHEET SYSTEM
+// ════════════════════════════════════════════
+function openSheet(title, body){
+  document.getElementById('sheet-title').textContent=title;
+  document.getElementById('sheet-body').innerHTML=body;
+  document.getElementById('sheet-overlay').style.display='flex';
+}
+function closeSheet(e){ if(e.target===document.getElementById('sheet-overlay')) closeSheetDirect(); }
+function closeSheetDirect(){ document.getElementById('sheet-overlay').style.display='none'; }
+
+// ════════════════════════════════════════════
+//  PWA + INIT
+// ════════════════════════════════════════════
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+window.addEventListener('DOMContentLoaded', async ()=>{
+  // Try to load from Gist first
+  if(state.settings.githubToken && state.settings.gistId){
+    const loaded=await loadFromGist();
+    if(loaded) chatMessages=state.chatHistory||[];
+  }
+  renderMain();
+});
+</script>
+</body>
+</html>
